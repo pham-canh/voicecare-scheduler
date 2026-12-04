@@ -94,7 +94,7 @@ uv run --python 3.12 --with pytest pytest tests/test_booking.py -q
 # Executa protocol + storage + consent gate over stdio
 uv run --python 3.12 python tests/e2e_stdio.py
 
-# Parser and consent helpers (10 tests)
+# Parser, slot filling, and consent helpers (13 tests)
 node --test tests/parse.test.mjs
 
 # Full UI flow in headless Chrome (harness must be running)

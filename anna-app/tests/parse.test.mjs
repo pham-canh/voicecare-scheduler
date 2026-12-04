@@ -63,6 +63,23 @@ test("correction keeps untouched fields", () => {
   assert.equal(merged.patient_name, "John Doe");
 });
 
+test("bare time answers are parsed", () => {
+  assert.equal(regexExtract("9:30", NOW).time, "09:30");
+  assert.equal(regexExtract("2 pm", NOW).time, "14:00");
+  assert.equal(regexExtract("10", NOW).time, "10:00");
+});
+
+test("bare name answers are parsed", () => {
+  assert.equal(regexExtract("John Doe", NOW).patient_name, "John Doe");
+  assert.equal(regexExtract("mary jane", NOW).patient_name, "Mary Jane");
+});
+
+test("bare filler words are not names", () => {
+  assert.equal(regexExtract("no", NOW).patient_name, "");
+  assert.equal(regexExtract("tomorrow", NOW).patient_name, "");
+  assert.equal(regexExtract("okay", NOW).patient_name, "");
+});
+
 test("missing fields are reported in order", () => {
   assert.equal(missingField({}), "specialty");
   assert.equal(missingField({ specialty: "cardiology" }), "date");

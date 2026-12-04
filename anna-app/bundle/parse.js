@@ -71,6 +71,22 @@ export function parseJsonObject(raw) {
   }
 }
 
+function clockValue(hourText, minuteText, meridiemText) {
+  let hour = Number(hourText);
+  const minute = Number(minuteText || 0);
+  const meridiem = String(meridiemText || "").toLowerCase();
+  if (meridiem === "pm" && hour < 12) hour += 12;
+  if (meridiem === "am" && hour === 12) hour = 0;
+  if (!meridiem && hour >= 1 && hour <= 7) hour += 12;
+  if (hour > 23 || minute > 59) return "";
+  let total = hour * 60 + minute;
+  total = Math.round(total / 30) * 30;
+  if (total >= 24 * 60) total = 23 * 60 + 30;
+  const hh = String(Math.floor(total / 60)).padStart(2, "0");
+  const mm = String(total % 60).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
 export function regexExtract(text, now = new Date()) {
   const lower = String(text || "").toLowerCase();
   const result = {
@@ -148,19 +164,14 @@ export function regexExtract(text, now = new Date()) {
     ) ||
     lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
   if (timeMatch) {
-    let hour = Number(timeMatch[1]);
-    const minute = Number(timeMatch[2] || 0);
-    const meridiem = (timeMatch[3] || "").toLowerCase();
-    if (meridiem === "pm" && hour < 12) hour += 12;
-    if (meridiem === "am" && hour === 12) hour = 0;
-    if (!meridiem && hour >= 1 && hour <= 7) hour += 12;
-    if (hour <= 23 && minute <= 59) {
-      let total = hour * 60 + minute;
-      total = Math.round(total / 30) * 30;
-      if (total >= 24 * 60) total = 23 * 60 + 30;
-      const hh = String(Math.floor(total / 60)).padStart(2, "0");
-      const mm = String(total % 60).padStart(2, "0");
-      result.time = `${hh}:${mm}`;
+    result.time = clockValue(timeMatch[1], timeMatch[2], timeMatch[3]);
+  }
+
+  // A bare answer to "What time?" — "9:30", "9 am", or just "10".
+  if (!result.time) {
+    const bareTime = lower.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+    if (bareTime) {
+      result.time = clockValue(bareTime[1], bareTime[2], bareTime[3]);
     }
   }
 
@@ -184,6 +195,51 @@ export function regexExtract(text, now = new Date()) {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(" ");
     if (candidate.length >= 2) result.patient_name = candidate;
+  }
+
+  // A bare answer to "What name should I book under?" — "John Doe".
+  // Only when nothing else was recognised, so "tomorrow" or "9:30" never
+  // become a patient name.
+  if (
+    !result.patient_name &&
+    !result.specialty &&
+    !result.date &&
+    !result.time &&
+    !result.phone
+  ) {
+    const bareName = text
+      .trim()
+      .match(/^[A-Za-z][A-Za-z'.-]*(?:\s+[A-Za-z][A-Za-z'.-]*){0,2}$/);
+    if (bareName) {
+      const blocked = new Set([
+        "yes",
+        "no",
+        "okay",
+        "ok",
+        "sure",
+        "please",
+        "thanks",
+        "thank",
+        "you",
+        "hello",
+        "hi",
+        "morning",
+        "afternoon",
+        "evening",
+        "doctor",
+        "doctor's",
+        "dr",
+        "cancel",
+        "stop",
+        "help",
+      ]);
+      const words = bareName[0].split(/\s+/);
+      if (words.every((word) => !blocked.has(word.toLowerCase()))) {
+        result.patient_name = words
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+          .join(" ");
+      }
+    }
   }
 
   const phoneMatch = text.match(/(\+?\d[\d\s\-().]{7,}\d)/);

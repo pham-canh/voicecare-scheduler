@@ -115,7 +115,7 @@ test("preview flow books only after yes", { skip: !existsSync(CHROME) }, async (
     );
     assert.equal(await activeScreen(), "screen-idle");
 
-    const submitRequest = async (text) => {
+    const sendRequest = async (text) => {
       await evaluate(
         `(() => {
           const input = document.getElementById('request-input');
@@ -123,6 +123,10 @@ test("preview flow books only after yes", { skip: !existsSync(CHROME) }, async (
           document.getElementById('send-btn').click();
         })()`,
       );
+    };
+
+    const submitRequest = async (text) => {
+      await sendRequest(text);
       await waitFor(
         async () => (await activeScreen()) === "screen-confirm",
         10000,
@@ -157,9 +161,24 @@ test("preview flow books only after yes", { skip: !existsSync(CHROME) }, async (
       /No booking was made/,
     );
 
-    // 2. Start over, say yes, and check the booking output.
+    // 2. Start over, answer the missing time with a bare "10", then say yes.
     await evaluate("document.getElementById('error-home-btn').click()");
-    await submitRequest("dental tomorrow at 10 for Mary Jane");
+    await sendRequest("dental tomorrow for Mary Jane");
+    await waitFor(
+      async () => (await activeScreen()) === "screen-idle",
+      10000,
+      "time question",
+    );
+    await sendRequest("10");
+    await waitFor(
+      async () => (await activeScreen()) === "screen-confirm",
+      10000,
+      "confirm screen after time answer",
+    );
+    assert.match(
+      await evaluate("document.getElementById('confirm-when').textContent"),
+      /10:00 AM/,
+    );
     await answerConsent("yes, please");
     await waitFor(
       async () => (await activeScreen()) === "screen-booked",
@@ -177,6 +196,39 @@ test("preview flow books only after yes", { skip: !existsSync(CHROME) }, async (
     assert.match(
       await evaluate("document.getElementById('booked-summary').textContent"),
       /Dental & Maxillofacial with Dr\. Pham/,
+    );
+
+    // 3. Missing name: a bare "John Doe" fills it, and declining still books nothing.
+    await evaluate("document.getElementById('another-btn').click()");
+    await sendRequest("cardiology tomorrow at 9");
+    await waitFor(
+      async () => (await activeScreen()) === "screen-idle",
+      10000,
+      "name question",
+    );
+    await sendRequest("John Doe");
+    await waitFor(
+      async () => (await activeScreen()) === "screen-confirm",
+      10000,
+      "confirm screen after name answer",
+    );
+    assert.equal(
+      await evaluate("document.getElementById('confirm-patient').textContent"),
+      "John Doe",
+    );
+    assert.match(
+      await evaluate("document.getElementById('confirm-when').textContent"),
+      /9:00 AM/,
+    );
+    await answerConsent("no");
+    await waitFor(
+      async () => (await activeScreen()) === "screen-error",
+      10000,
+      "decline after slot filling",
+    );
+    assert.match(
+      await evaluate("document.getElementById('error-message').textContent"),
+      /No booking was made/,
     );
 
     ws.close();

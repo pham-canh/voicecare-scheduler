@@ -203,9 +203,13 @@ taken it returns `slot_taken`.
 | 14 | ISO date in the request | date, not captured as a phone number |
 | 15 | correction ("no, make it 10") | new time, untouched fields retained |
 | 16 | preview decline then yes | no booking on decline; booking on yes |
+| 17 | missing time answered with "10" | 10:00 AM, request proceeds |
+| 18 | missing name answered with "John Doe" | name filled, request proceeds |
+| 19 | bare "no" / "okay" | never becomes a patient name |
 
-Current local coverage: 20 Python tests, 10 Node parser tests, one stdio
-protocol E2E, and one headless-Chrome UI flow test.
+Current local coverage: 20 Python tests, 13 Node parser tests, one stdio
+protocol E2E, and one headless-Chrome UI flow test with three scenarios
+(decline, slot filling then yes, slot filling then decline).
 
 ## 11. Known limitations
 
