@@ -1,0 +1,38 @@
+{
+  "schema": 4,
+  "required_executas": [
+    {
+      "tool_id": "bundled:voicecare"
+    }
+  ],
+  "storage": {
+    "scopes": {
+      "tool": "rw"
+    }
+  },
+  "tags": ["voicecare", "health", "booking"],
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "VoiceCare",
+        "default": true,
+        "default_size": { "w": 560, "h": 760 },
+        "min_size": { "w": 360, "h": 560 }
+      }
+    ],
+    "browser_permissions": ["microphone"],
+    "csp_overrides": {},
+    "state_merge": "last_writer_wins"
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}

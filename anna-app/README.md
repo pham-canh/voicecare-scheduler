@@ -1,0 +1,128 @@
+# VoiceCare — Anna App
+
+Voice-first clinic booking for receptionists and caregivers. The patient speaks
+the request; VoiceCare checks the schedule, reads the slot back, and books only
+after an explicit spoken **yes**. A confirmed booking returns a reference code
+and a downloadable calendar file.
+
+This is the Anna-native version of
+[VoiceCare Scheduler](https://github.com/pham-canh/voicecare-scheduler). The
+original Streamlit demo remains in that repo; this app is a static SPA plus a
+bundled Python Executa.
+
+**Status:** MVP built and tested locally. The Anna app draft and listing are
+created; staging, review, and publishing require an Anna developer login and
+have not happened yet.
+
+## Safety model
+
+The consent gate is deterministic Python, not a model prompt:
+
+1. `prepare_booking` validates the slot and writes only a **pending**
+   confirmation with a 10-minute TTL.
+2. `confirm_booking` classifies the answer as yes / no / unclear. Only a clear
+   yes writes a booking. No and unclear never write.
+3. The slot is re-checked at confirm time. If it was taken, the tool returns
+   `slot_taken` with alternatives and writes nothing.
+4. Confirming the same `confirmation_id` twice returns the same booking; it
+   never creates a duplicate.
+5. The production UI confirms by voice. The local preview has a typed answer so
+   the flow can be demoed without a microphone; that path is hidden inside Anna.
+6. Raw audio is never stored. Logs contain booking IDs, not patient names or
+   phone numbers.
+
+## Architecture
+
+```
+bundle/                     static SPA (no bundler)
+  index.html                six states, large type, 48px targets
+  app.js                    Anna SDK: audio.session, llm.complete, tools.invoke
+  parse.js                  pure regex/JSON/consent helpers (node-tested)
+executas/voicecare/         bundled Executa, JSON-RPC 2.0 over stdio
+  voicecare_plugin.py       booking service + APS reverse-RPC + .ics
+  pyproject.toml
+tests/
+  test_booking.py           Python unit tests (pytest)
+  e2e_stdio.py              spawns the plugin and plays the host side
+  parse.test.mjs            parser/consent tests (node --test)
+  ui_preview.mjs            headless Chrome flow test (local harness)
+SPEC.md                     product spec, contracts, test matrix
+```
+
+### Tools
+
+| Tool | Writes? | Notes |
+|---|---|---|
+| `check_availability` | no | Returns `available`, canonical `slot`, and nearby `alternatives`. Outside-hours and past-slot results come back as structured `available:false` outcomes. |
+| `prepare_booking` | pending only | Returns `confirmation_id`, a spoken `readback`, and `expires_in`. |
+| `confirm_booking` | booking on yes | Returns `booked`, `booking_id`, `summary`, and `ics`, or a reason such as `consent_declined`, `consent_unclear`, `slot_taken`, `confirmation_expired`. |
+| `get_booking` | no | Looks up a booking by reference. |
+
+Storage keys (APS `scope="tool"`): `pending/{id}`, `booking/{id}`, and
+`bookings/{date}`. The day index is appended with `if_match` so two confirms do
+not silently overwrite each other.
+
+The clinic clock defaults to `Asia/Ho_Chi_Minh` and can be overridden with
+`VOICECARE_TZ` (an IANA timezone name). Appointment times in the calendar file
+are floating local times; no timezone database is embedded in the `.ics`.
+
+## Run locally
+
+Requires Node 22+, Python 3.12+, `uv`, and `@anna-ai/cli`:
+
+```bash
+npm install -g @anna-ai/cli
+anna-app validate --strict
+anna-app dev --no-llm --slug voicecare
+# open http://localhost:5180/
+```
+
+`--no-llm` disables the LLM bridge, so field extraction falls back to the
+regex parser. Add a developer login and drop `--no-llm` to test the LLM path.
+The harness mocks ASR/TTS in the browser; real voice latency and recognition
+must be tested on Anna staging.
+
+The SPA also supports `?preview=1`, which skips the host handshake and runs the
+local demo backend. Inside Anna this flag is never present.
+
+## Tests
+
+```bash
+# Python booking core (20 tests)
+uv run --python 3.12 --with pytest pytest tests/test_booking.py -q
+
+# Executa protocol + storage + consent gate over stdio
+uv run --python 3.12 python tests/e2e_stdio.py
+
+# Parser and consent helpers (10 tests)
+node --test tests/parse.test.mjs
+
+# Full UI flow in headless Chrome (harness must be running)
+node --test tests/ui_preview.mjs
+```
+
+## Privacy and limits
+
+See [PRIVACY.md](PRIVACY.md). Known limits:
+
+- English only.
+- One clinic schedule per install; no multi-tenant admin, EHR, insurance, or
+  payments.
+- The first write to a missing day index is not a true compare-and-swap. The
+  normal path creates it during `prepare_booking`, and confirm uses its etag.
+  A high-concurrency clinic should move the booking store to a transactional
+  backend.
+- No diagnosis, triage, or medical advice.
+
+## Publishing
+
+Not done in this repo. After `anna-app login --host <nexus-url>`:
+
+```bash
+anna-app apps push
+anna-app apps submit-review
+anna-app apps release <version>
+```
+
+The listing tagline, description, and URLs live in `app.json`; runtime
+permissions and the bundled Executa live in `manifest.json`.

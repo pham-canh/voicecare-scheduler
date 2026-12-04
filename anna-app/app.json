@@ -1,0 +1,16 @@
+{
+  "slug": "voicecare",
+  "name": "VoiceCare",
+  "version": "0.1.0",
+  "category": "productivity",
+  "tagline": "Book clinic visits by voice. Nothing is booked without an explicit spoken yes.",
+  "description": "VoiceCare is a voice-first booking assistant for clinic receptionists and caregivers. The patient speaks their request, VoiceCare checks the schedule, reads the slot back, and only books after an explicit spoken yes. A confirmed booking returns a reference code and a downloadable calendar file.",
+  "homepage_url": "https://github.com/pham-canh/voicecare-scheduler",
+  "support_url": "https://github.com/pham-canh/voicecare-scheduler/issues",
+  "privacy_url": "https://github.com/pham-canh/voicecare-scheduler/blob/main/PRIVACY.md",
+  "bundled_executas": {
+    "voicecare": {
+      "path": "executas/voicecare"
+    }
+  }
+}

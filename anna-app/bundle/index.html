@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>VoiceCare — voice clinic booking</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./anna-tool-ids.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18" />
+              <path d="M8 7v10" />
+              <path d="M16 7v10" />
+              <path d="M4 10v4" />
+              <path d="M20 10v4" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">VoiceCare</div>
+            <div class="brand-sub">Voice booking for clinic visits</div>
+          </div>
+        </div>
+        <div id="mode-pill" class="pill" title="Connection status">Connecting…</div>
+      </header>
+
+      <main class="stage">
+        <!-- IDLE -->
+        <section id="screen-idle" class="screen is-active" aria-labelledby="idle-title">
+          <div class="hero">
+            <div class="eyebrow">Voice-first booking</div>
+            <h1 id="idle-title">Book a clinic visit by voice.</h1>
+            <p class="lede">
+              Say the department, day, and time. VoiceCare checks the schedule,
+              reads the slot back, and books only after you say <strong>yes</strong>.
+            </p>
+          </div>
+
+          <div id="question-banner" class="question-banner" hidden>
+            <span class="question-icon" aria-hidden="true">?</span>
+            <span id="question-text"></span>
+          </div>
+
+          <div class="mic-wrap">
+            <button id="start-btn" class="mic-btn" type="button" aria-label="Start voice booking">
+              <span class="mic-ring" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M12 18v3" />
+                <path d="M8 21h8" />
+              </svg>
+            </button>
+            <div class="mic-label">Tap to speak</div>
+          </div>
+
+          <div class="type-fallback">
+            <label for="request-input">Or type the request</label>
+            <div class="type-row">
+              <input
+                id="request-input"
+                type="text"
+                autocomplete="off"
+                placeholder="e.g. cardiology tomorrow at 9 for John Doe"
+              />
+              <button id="send-btn" class="btn btn-secondary" type="button">Send</button>
+            </div>
+            <p class="hint">Voice needs the Anna app. Typing works in preview too.</p>
+          </div>
+
+          <div class="trust-row">
+            <div class="trust-item"><span aria-hidden="true">🔒</span> No audio stored</div>
+            <div class="trust-item"><span aria-hidden="true">⏱</span> Pending expires in 10 min</div>
+            <div class="trust-item"><span aria-hidden="true">✅</span> Explicit yes required</div>
+          </div>
+        </section>
+
+        <!-- LISTENING -->
+        <section id="screen-listening" class="screen" aria-labelledby="listening-title">
+          <div class="listening-head">
+            <div class="eyebrow" id="listening-kicker">Listening</div>
+            <h2 id="listening-title">Go ahead — I’m listening.</h2>
+            <p id="listening-help" class="lede">
+              Say the department, day, time, and the patient’s name.
+            </p>
+          </div>
+
+          <div class="wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="transcript-card">
+            <div class="transcript-label">Hearing</div>
+            <p id="live-transcript" class="transcript">…</p>
+          </div>
+
+          <button id="stop-btn" class="btn btn-primary btn-wide" type="button">
+            Stop and check
+          </button>
+          <p class="hint centered">Tap Stop when you’ve finished speaking.</p>
+        </section>
+
+        <!-- CHECKING -->
+        <section id="screen-checking" class="screen" aria-labelledby="checking-title">
+          <div class="checking-wrap">
+            <div class="spinner" aria-hidden="true"></div>
+            <h2 id="checking-title">Checking the clinic schedule…</h2>
+            <p id="checking-text" class="lede">Looking for the slot you asked for.</p>
+          </div>
+        </section>
+
+        <!-- CONFIRM -->
+        <section id="screen-confirm" class="screen" aria-labelledby="confirm-title">
+          <div class="eyebrow">One last step</div>
+          <h2 id="confirm-title">Please read this back.</h2>
+          <p class="lede">
+            Nothing is booked yet. Say <strong>yes</strong> only if every detail is right.
+          </p>
+
+          <div class="readback-card">
+            <div class="readback-row">
+              <span class="readback-label">Department</span>
+              <span id="confirm-specialty" class="readback-value"></span>
+            </div>
+            <div class="readback-row">
+              <span class="readback-label">Doctor</span>
+              <span id="confirm-doctor" class="readback-value"></span>
+            </div>
+            <div class="readback-row">
+              <span class="readback-label">When</span>
+              <span id="confirm-when" class="readback-value"></span>
+            </div>
+            <div class="readback-row">
+              <span class="readback-label">Patient</span>
+              <span id="confirm-patient" class="readback-value"></span>
+            </div>
+            <div id="confirm-phone-row" class="readback-row" hidden>
+              <span class="readback-label">Phone</span>
+              <span id="confirm-phone" class="readback-value"></span>
+            </div>
+          </div>
+
+          <div id="confirm-note" class="inline-note" hidden></div>
+
+          <div class="confirm-actions">
+            <button id="confirm-voice-btn" class="mic-btn mic-btn-small" type="button" aria-label="Confirm with voice">
+              <span class="mic-ring" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 11a7 7 0 0 0 14 0" />
+                <path d="M12 18v3" />
+                <path d="M8 21h8" />
+              </svg>
+            </button>
+            <div class="confirm-copy">
+              <div class="confirm-copy-title">Say yes to confirm</div>
+              <div class="confirm-copy-sub">Tap the mic, then say “yes” or “no”.</div>
+            </div>
+          </div>
+
+          <div id="preview-consent" class="preview-consent" hidden>
+            <label for="consent-input">Preview only — type your answer</label>
+            <div class="type-row">
+              <input
+                id="consent-input"
+                type="text"
+                autocomplete="off"
+                placeholder="yes or no"
+              />
+              <button id="consent-send-btn" class="btn btn-secondary" type="button">Answer</button>
+            </div>
+            <p class="hint">Inside Anna, confirmation is spoken. This typed path exists only in the local preview.</p>
+          </div>
+
+          <div class="confirm-secondary">
+            <button id="change-btn" class="btn btn-ghost" type="button">Change details</button>
+            <button id="cancel-btn" class="btn btn-ghost btn-danger" type="button">Cancel</button>
+          </div>
+        </section>
+
+        <!-- BOOKED -->
+        <section id="screen-booked" class="screen" aria-labelledby="booked-title">
+          <div class="success-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+          <div class="eyebrow">Confirmed</div>
+          <h2 id="booked-title">You’re booked.</h2>
+          <p id="booked-summary" class="lede"></p>
+
+          <div class="booking-ref">
+            <span class="booking-ref-label">Booking reference</span>
+            <span id="booking-id" class="booking-ref-value"></span>
+          </div>
+
+          <button id="download-btn" class="btn btn-primary btn-wide" type="button">
+            Download calendar file
+          </button>
+          <button id="another-btn" class="btn btn-ghost btn-wide" type="button">
+            Book another visit
+          </button>
+
+          <details class="ics-details">
+            <summary>Show calendar text</summary>
+            <textarea id="ics-text" readonly rows="8" aria-label="Calendar file text"></textarea>
+          </details>
+        </section>
+
+        <!-- ERROR -->
+        <section id="screen-error" class="screen" aria-labelledby="error-title">
+          <div class="error-mark" aria-hidden="true">!</div>
+          <div class="eyebrow">Not booked</div>
+          <h2 id="error-title">Let’s fix that.</h2>
+          <p id="error-message" class="lede"></p>
+
+          <div id="alternatives" class="alternatives" hidden>
+            <div class="alternatives-label">Try another time</div>
+            <div id="alternative-buttons" class="alternative-buttons"></div>
+          </div>
+
+          <button id="retry-btn" class="btn btn-primary btn-wide" type="button">Try again</button>
+          <button id="error-home-btn" class="btn btn-ghost btn-wide" type="button">Start over</button>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>VoiceCare stores only the details needed for the booking.</span>
+        <span class="footer-dot" aria-hidden="true">•</span>
+        <span>No diagnosis, no medical advice.</span>
+      </footer>
+    </div>
+  </body>
+</html>

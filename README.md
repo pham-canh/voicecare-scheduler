@@ -18,6 +18,21 @@ the appointment back, and nothing is booked until a spoken **yes**.
 > locally (below). The 42-second narrated cut is
 > <https://youtu.be/z8tE1k7CDfM>.
 
+## Anna Marketplace app
+
+`anna-app/` is the Anna-native version: a static voice SPA plus a bundled
+Python Executa. It is operated by a receptionist or caregiver, not by the
+patient alone. The patient speaks, the app reads the slot back, and nothing is
+written until an explicit spoken **yes**. The consent gate is deterministic
+Python, and the pending confirmation expires after 10 minutes.
+
+- [App README](anna-app/README.md)
+- [Product spec and test matrix](anna-app/SPEC.md)
+- [Privacy policy](PRIVACY.md)
+
+It runs locally with `anna-app dev --no-llm --slug voicecare`; see the app
+README. The Anna listing is a draft and has not been published yet.
+
 ## Demo
 
 - In this repo: [`docs/demo.mp4`](docs/demo.mp4) (24 s, silent screen capture), [`docs/demo-poster.png`](docs/demo-poster.png), loop above. Captured from the live app at 1440×1700 so the whole transcript and the booking card stay in frame.
