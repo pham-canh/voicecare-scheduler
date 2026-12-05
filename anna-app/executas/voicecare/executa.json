@@ -1,0 +1,19 @@
+{
+  "slug": "voicecare",
+  "name": "VoiceCare Booking",
+  "version": "0.1.1",
+  "executa_type": "tool",
+  "description": "Deterministic voice booking backend for clinic appointments: availability, explicit spoken consent, booking, and calendar export.",
+  "manifest_file": "manifest.json",
+  "distribution": {
+    "type": "binary",
+    "executable_name": "voicecare-executa",
+    "binary_artifacts": {
+      "linux-x86_64": {
+        "path": "dist/voicecare-{version}-linux-x86_64.tar.gz",
+        "entrypoint": "voicecare-executa",
+        "format": "tar.gz"
+      }
+    }
+  }
+}

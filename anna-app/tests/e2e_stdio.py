@@ -10,9 +10,18 @@ import json
 import subprocess
 import sys
 import threading
+from datetime import date, timedelta
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1] / "executas" / "voicecare" / "voicecare_plugin.py"
+
+
+def next_weekday(start: date) -> date:
+    """Pick a future weekday so the test does not fail when today's 09:00 has passed."""
+    day = start + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return day
 
 store: dict[str, dict] = {}
 lock = threading.Lock()
@@ -119,11 +128,13 @@ def main() -> int:
         ], tools
         assert all(isinstance(t["parameters"], list) for t in described["result"]["tools"])
 
+        slot_date = next_weekday(date.today()).isoformat()
+
         checked = invoke(
             proc,
             3,
             "check_availability",
-            {"specialty": "cardiology", "date": "2026-12-05", "time": "9:00"},
+            {"specialty": "cardiology", "date": slot_date, "time": "9:00"},
         )
         assert checked["success"] is True, checked
         assert checked["data"]["available"] is True, checked
@@ -134,7 +145,7 @@ def main() -> int:
             "prepare_booking",
             {
                 "specialty": "cardiology",
-                "date": "2026-12-05",
+                "date": slot_date,
                 "time": "9:00",
                 "patient_name": "John Doe",
             },
@@ -145,7 +156,7 @@ def main() -> int:
         assert "Say yes to confirm." in prepared["data"]["readback"]
 
         # No booking may exist after prepare.
-        day = store.get("bookings/2026-12-05")
+        day = store.get(f"bookings/{slot_date}")
         assert day and day["value"] == [], day
 
         unclear = invoke(
@@ -156,7 +167,7 @@ def main() -> int:
         )
         assert unclear["data"]["booked"] is False, unclear
         assert unclear["data"]["reason"] == "consent_unclear", unclear
-        assert store["bookings/2026-12-05"]["value"] == []
+        assert store[f"bookings/{slot_date}"]["value"] == []
 
         booked = invoke(
             proc,
@@ -167,7 +178,7 @@ def main() -> int:
         assert booked["data"]["booked"] is True, booked
         booking_id = booked["data"]["booking_id"]
         assert "BEGIN:VCALENDAR" in booked["data"]["ics"]
-        assert len(store["bookings/2026-12-05"]["value"]) == 1
+        assert len(store[f"bookings/{slot_date}"]["value"]) == 1
 
         again = invoke(
             proc,
@@ -176,7 +187,7 @@ def main() -> int:
             {"confirmation_id": confirmation_id, "utterance": "yes please"},
         )
         assert again["data"]["booking_id"] == booking_id, again
-        assert len(store["bookings/2026-12-05"]["value"]) == 1
+        assert len(store[f"bookings/{slot_date}"]["value"]) == 1
 
         fetched = invoke(proc, 8, "get_booking", {"booking_id": booking_id})
         assert fetched["data"]["found"] is True, fetched

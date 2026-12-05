@@ -40,6 +40,8 @@ bundle/                     static SPA (no bundler)
   parse.js                  pure regex/JSON/consent helpers (node-tested)
 executas/voicecare/         bundled Executa, JSON-RPC 2.0 over stdio
   voicecare_plugin.py       booking service + APS reverse-RPC + .ics
+  executa.json              distribution metadata for `anna-app apps cut`
+  manifest.json             protocol manifest (tools) synced to the platform
   pyproject.toml
 tests/
   test_booking.py           Python unit tests (pytest)
@@ -148,12 +150,31 @@ See [PRIVACY.md](PRIVACY.md). Known limits:
 
 ## Publishing
 
-Not done in this repo. After `anna-app login --host <nexus-url>`:
+The app is a draft on `anna.partners` (app_id 1127). The listing metadata,
+logo, and screenshots are already uploaded with `anna-app apps sync-meta`.
+The Executa ships as a PyInstaller binary (Linux x86_64) built from
+`executas/voicecare/voicecare_plugin.py`; `executa.json` declares the
+artifact and `anna-app apps cut` uploads it during the version freeze.
+
+After `anna-app login --host https://anna.partners`:
 
 ```bash
-anna-app apps push
+anna-app apps sync-meta          # listing fields, logo, screenshots
+anna-app apps publish            # push draft + cut 0.1.0, upload Executa binary
 anna-app apps submit-review
-anna-app apps release <version>
+anna-app apps release 0.1.0      # after approval
+```
+
+Build the Linux artifact with Docker (from `executas/voicecare/`):
+
+```bash
+docker run --rm -v "$PWD:/src" -w /src python:3.11-slim-bullseye \
+  bash -lc 'apt-get update -qq &&
+            apt-get install -y -qq --no-install-recommends binutils &&
+            pip install pyinstaller==6.11.1 &&
+            pyinstaller --onefile --name voicecare-executa voicecare_plugin.py'
+tar -czf dist/voicecare-0.1.1-linux-x86_64.tar.gz \
+  -C dist voicecare-executa
 ```
 
 The listing tagline, description, and URLs live in `app.json`; runtime

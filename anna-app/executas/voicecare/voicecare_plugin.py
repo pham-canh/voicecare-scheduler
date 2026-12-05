@@ -26,7 +26,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PROTOCOL_VERSION = "2.0"
 TOOL_NAME = "voicecare"
 

@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 .anna/
 node_modules/
+dist/

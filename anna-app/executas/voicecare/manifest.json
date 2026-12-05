@@ -1,0 +1,125 @@
+{
+  "name": "voicecare",
+  "display_name": "VoiceCare Booking",
+  "version": "0.1.1",
+  "description": "Deterministic voice booking backend for clinic appointments. Checks availability, prepares a readback, and books only after an explicit spoken yes.",
+  "author": "Pham Minh Canh",
+  "homepage": "https://github.com/pham-canh/voicecare-scheduler",
+  "icon": "🎙️",
+  "category": "productivity",
+  "license": "MIT",
+  "tools": [
+    {
+      "name": "check_availability",
+      "description": "Check whether a clinic appointment slot is free. Use this before reading a slot back to the patient.",
+      "parameters": [
+        {
+          "name": "specialty",
+          "type": "string",
+          "description": "cardiology, general internal medicine, ent, or dental",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "description": "Appointment date in ISO format YYYY-MM-DD",
+          "required": true
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "description": "Appointment start time in 24-hour HH:MM format",
+          "required": true
+        },
+        {
+          "name": "doctor",
+          "type": "string",
+          "description": "Optional doctor last name. Defaults to the clinic doctor for the specialty.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "prepare_booking",
+      "description": "Create a pending booking confirmation and a readback sentence. This does NOT write a booking. The patient must still say yes.",
+      "parameters": [
+        {
+          "name": "specialty",
+          "type": "string",
+          "description": "cardiology, general internal medicine, ent, or dental",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "description": "Appointment date in ISO format YYYY-MM-DD",
+          "required": true
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "description": "Appointment start time in 24-hour HH:MM format",
+          "required": true
+        },
+        {
+          "name": "doctor",
+          "type": "string",
+          "description": "Optional doctor last name",
+          "required": false
+        },
+        {
+          "name": "patient_name",
+          "type": "string",
+          "description": "Name the appointment is for",
+          "required": true
+        },
+        {
+          "name": "phone",
+          "type": "string",
+          "description": "Optional contact phone number",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "confirm_booking",
+      "description": "Confirm a pending booking. Call this only after the patient has answered the readback. A clear yes books; no or unclear does not.",
+      "parameters": [
+        {
+          "name": "confirmation_id",
+          "type": "string",
+          "description": "The confirmation_id returned by prepare_booking",
+          "required": true
+        },
+        {
+          "name": "utterance",
+          "type": "string",
+          "description": "Exactly what the patient said in answer to the readback",
+          "required": true
+        },
+        {
+          "name": "modality",
+          "type": "string",
+          "description": "voice or text (default voice)",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "get_booking",
+      "description": "Read a booking by its booking_id.",
+      "parameters": [
+        {
+          "name": "booking_id",
+          "type": "string",
+          "description": "Booking reference such as VC-AB12CD34",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "type": "uv",
+    "min_version": "0.1.0"
+  }
+}
