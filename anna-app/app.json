@@ -8,6 +8,12 @@
   "homepage_url": "https://github.com/pham-canh/voicecare-scheduler",
   "support_url": "https://github.com/pham-canh/voicecare-scheduler/issues",
   "privacy_url": "https://github.com/pham-canh/voicecare-scheduler/blob/main/PRIVACY.md",
+  "logo_file": "assets/logo.svg",
+  "screenshots": [
+    "assets/screenshot-idle.png",
+    "assets/screenshot-confirm.png",
+    "assets/screenshot-booked.png"
+  ],
   "bundled_executas": {
     "voicecare": {
       "path": "executas/voicecare"

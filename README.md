@@ -30,6 +30,8 @@ Python, and the pending confirmation expires after 10 minutes.
 - [Product spec and test matrix](anna-app/SPEC.md)
 - [Privacy policy](PRIVACY.md)
 
+![VoiceCare readback and consent screen](anna-app/assets/screenshot-confirm.png)
+
 It runs locally with `anna-app dev --no-llm --slug voicecare`; see the app
 README. The Anna listing is a draft and has not been published yet.
 

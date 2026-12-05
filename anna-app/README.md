@@ -48,6 +48,9 @@ tests/
   ui_preview.mjs            headless Chrome flow test (local harness)
   ui_llm_mock.mjs           live-mode LLM extraction (mock bridge)
   llm-fixtures.jsonl        canned completion for the LLM test
+scripts/
+  capture_screenshots.mjs   regenerates the listing screenshots
+assets/                     logo + listing screenshots
 SPEC.md                     product spec, contracts, test matrix
 ```
 
@@ -86,6 +89,24 @@ must be tested on Anna staging.
 
 The SPA also supports `?preview=1`, which skips the host handshake and runs the
 local demo backend. Inside Anna this flag is never present.
+
+## Listing assets
+
+`assets/` holds the store listing material:
+
+- `logo.svg` — 512×512 app mark.
+- `screenshot-idle.png`, `screenshot-confirm.png`, `screenshot-booked.png` —
+  560×760 @2x captures of the real screens.
+
+Regenerate the screenshots with the harness running on :5180:
+
+```bash
+node scripts/capture_screenshots.mjs
+```
+
+The script hides the dev-only mode pill and the preview consent box so the
+captures show what a user sees inside Anna. `app.json` points `logo_file` and
+`screenshots` at these files; `anna-app apps sync-meta` uploads them.
 
 ## Tests
 
