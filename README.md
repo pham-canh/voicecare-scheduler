@@ -1,7 +1,8 @@
 # VoiceCare Scheduler
 
-**Voice booking for elderly clinic patients.** The patient speaks, the agent reads
-the appointment back, and nothing is booked until a spoken **yes**.
+**Voice booking for clinic receptionists and caregivers.** The patient speaks,
+the receptionist or caregiver operates the agent, the agent reads the
+appointment back, and nothing is booked until a spoken **yes**.
 
 [![CI](https://github.com/pham-canh/voicecare-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/pham-canh/voicecare-scheduler/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -33,7 +34,7 @@ Python, and the pending confirmation expires after 10 minutes.
 ![VoiceCare readback and consent screen](anna-app/assets/screenshot-confirm.png)
 
 It runs locally with `anna-app dev --no-llm --slug voicecare`; see the app
-README. The Anna listing is a draft and has not been published yet.
+README. The Anna listing is in review and has not been published yet.
 
 ## Demo
 
@@ -45,7 +46,7 @@ This is a separate competition from
 [`assemblyai-voice-agent`](https://github.com/pham-canh/assemblyai-voice-agent),
 which is the completed AssemblyAI Voice Agent Hackathon (lablab.ai) entry.
 
-> Speak to book your clinic visit — a voice agent that books appointments for elderly patients: listen → confirm aloud → book, with per-stage latency in ms. English-only.
+> Speak to book a clinic visit — a voice agent for clinic receptionists and caregivers: listen → confirm aloud → book, with per-stage latency in ms. English-only.
 
 ## Nebius x NVIDIA Global AI Hackathon (Devpost entry)
 
@@ -141,7 +142,7 @@ mic/file --token+WS--> AssemblyAI Voice Agent API (inline en session)
 
 ## Results (replay with `python3 src/main.py "..."`)
 
-- Before: booking via tiny-text apps (elderly give up) -> After: one spoken sentence + agent confirmation + booked slot
+- Before: multi-field booking forms -> After: one spoken sentence + agent confirmation + booked slot
 - Loop: book OK / barge-in (interruption → newer utterance wins) / escalation (unclear audio → human nurse)
 - Real AssemblyAI numbers, English-only (`sample_en.wav`), re-verified 30/9 with live key:
   - Live realtime (`python3 src/realtime.py --src sample_en.wav`): handshake **~1.0s** + first PARTIAL **~1.2s** + FINAL **~3.9s** + Speaker A → `book a cardiology checkup tomorrow morning at nine`. Batch (`python3 src/main.py sample_en.wav`): backend `assemblyai-structured`, diarization Speaker A, listen_ms **~8.5s** (upload+poll, 8–25s queue-dependent).
