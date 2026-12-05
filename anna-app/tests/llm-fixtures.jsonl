@@ -1,0 +1,1 @@
+{"ns":"llm","method":"complete","match":{"contentIncludes":"heart check"},"result":{"role":"assistant","content":{"type":"text","text":"{\"specialty\":\"cardiology\",\"doctor\":\"Nguyen\",\"date\":null,\"time\":\"09:00\",\"patient_name\":null,\"phone\":null}"},"model":"mock","stopReason":"endTurn","usage":{"inputTokens":10,"outputTokens":10,"totalTokens":20}}}

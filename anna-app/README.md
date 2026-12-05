@@ -46,6 +46,8 @@ tests/
   e2e_stdio.py              spawns the plugin and plays the host side
   parse.test.mjs            parser/consent tests (node --test)
   ui_preview.mjs            headless Chrome flow test (local harness)
+  ui_llm_mock.mjs           live-mode LLM extraction (mock bridge)
+  llm-fixtures.jsonl        canned completion for the LLM test
 SPEC.md                     product spec, contracts, test matrix
 ```
 
@@ -99,7 +101,16 @@ node --test tests/parse.test.mjs
 
 # Full UI flow in headless Chrome (harness must be running)
 node --test tests/ui_preview.mjs
+
+# LLM extraction path via the mock bridge (second harness on :5190)
+anna-app dev --mock-llm tests/llm-fixtures.jsonl --slug voicecare --port 5190 &
+node --test tests/ui_llm_mock.mjs
 ```
+
+The LLM test starts from the harness host page, not `?preview=1`, so the SPA
+performs the real host handshake and calls `anna.llm.complete`. The fixture
+returns a time that the regex parser cannot infer from "tomorrow morning";
+reaching the readback proves the completion was parsed and merged.
 
 ## Privacy and limits
 

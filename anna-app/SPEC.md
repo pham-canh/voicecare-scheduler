@@ -208,8 +208,9 @@ taken it returns `slot_taken`.
 | 19 | bare "no" / "okay" | never becomes a patient name |
 
 Current local coverage: 20 Python tests, 13 Node parser tests, one stdio
-protocol E2E, and one headless-Chrome UI flow test with three scenarios
-(decline, slot filling then yes, slot filling then decline).
+protocol E2E, one headless-Chrome UI flow test with three scenarios (decline,
+slot filling then yes, slot filling then decline), and one live-mode LLM
+extraction test through the harness mock bridge.
 
 ## 11. Known limitations
 
