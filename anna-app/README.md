@@ -94,7 +94,7 @@ local demo backend. Inside Anna this flag is never present.
 
 `assets/` holds the store listing material:
 
-- `logo.svg` — 512×512 app mark.
+- `logo.png` — 1024×1024 store mark, exported from `logo-square.svg`.
 - `screenshot-idle.png`, `screenshot-confirm.png`, `screenshot-booked.png` —
   560×760 @2x captures of the real screens.
 
